@@ -1,0 +1,69 @@
+---
+import '@fontsource-variable/archivo';
+import '../styles/site.css';
+import { artist, scenes } from '../scenes.js';
+import { posts, rehearsal } from '../posts.js';
+const base = import.meta.env.BASE_URL;
+const title = 'Linjär Ink — Games and AI sketches';
+const description = 'An interactive sketchbook of small games, paintings made with code and Artist Apprentice, an experiment in teaching an AI to draw in Krita.';
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="application-name" content="Linjär Ink" />
+{rehearsal && <meta name="robots" content="noindex,nofollow" />}
+<meta name="description" content={description} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<link rel="canonical" href={new URL(base, Astro.site)} />
+<link rel="icon" href={base+'ink.svg'} />
+</head>
+<body>
+<canvas id="topo" aria-hidden="true"></canvas>
+<div id="load"><canvas id="lnz" width="400" height="300"></canvas><p id="lp">0%</p></div>
+<noscript><style is:inline>#load, .stage, footer, .legend, .top {display:none}</style><p>Linjär Ink uses JavaScript to draw the globe, contours and games.</p>{posts.map(({frontmatter:p})=><a href={base+'stories/'+p.slug+'/'}>{p.title}</a>)}</noscript>
+<template id="journal">{posts.map(({frontmatter:p})=><p class="post-link"><a href={base+'stories/'+p.slug+'/'}>{p.title} · {p.author} →</a></p>)}</template>
+<header class="top">
+  <h1 class="nm"><a href="#top" data-go="0">Linjär Ink</a><span>{artist}</span></h1>
+  <p class="rl">Games and<br>paintings</p>
+  <p class="st">m’m teaching an AI to draw in Krita. I’m learning how to look at the results.</p>
+  <div class="tr"><span class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><button class="pillb" id="dirB" aria-haspopup="dialog">directory</button></div>
+</header>
+<main class="stage" id="stage">
+  <div class="left" id="left"></div>
+  <div class="obj"><canvas id="cv" role="img" aria-label="A painting made of particles"></canvas></div>
+  <div class="right" id="right" aria-live="polite"></div>
+</main>
+<div class="legend" id="legend">
+  <p class="lg-t"><b>K2, Karakoram</b> · terrain modelled on its ridges and glaciers</p>
+  <p style="margin-bottom:-14px">Height, metres</p>
+  <div class="ramp"><span style="left:0"></span><em style="left:0;transform:none">5000</em><span style="left:27.7%"></span><em style="left:27.7%">6000</em><span style="left:55.4%"></span><em style="left:55.4%">7000</em><span style="left:83.1%"></span><em style="left:83.1%">8000</em><span style="left:100%"></span><em style="left:100%;top:-24px;transform:translateX(-100%)">▲ 8611</em></div>
+  <div class="dist"><span>0</span><span id="lg-bar" style="width:120px"></span><span>2 km</span></div>
+  <p>Contours every 200 m, darker every 1000 m</p>
+  <div id="pens" role="group" aria-label="Pencil"><span>Pencil</span><button data-pen="1B" aria-pressed="false">1B</button><button data-pen="2B" aria-pressed="true">2B</button></div>
+</div>
+<footer class="bot">
+  <p class="bl"><a href="https://axiomghost.github.io/noisefloor-site/">Noise Floor ↗</a><span>Engineering notes</span></p>
+  <p class="bc"><span class="ln"></span><span id="hint">drag to rotate</span><span class="dsep"> · </span><b id="snr">SNR 0 dB</b><span class="ln"></span></p>
+  <div class="br"><span id="cnt">1 / {scenes.length}</span><button id="prev" aria-label="Previous">↑</button><button id="next" aria-label="Next">↓</button></div>
+</footer>
+<div class="dir" id="dir" hidden role="dialog" aria-modal="true" aria-labelledby="dirh">
+  <button class="pillb dx" id="dirX">close</button>
+  <h2 class="dh" id="dirh">Directory</h2>
+  <div class="dg">
+    {['Sketchbook','Play','More'].map(group => (
+      <section><p class="lab">{group}</p><ul class="dl">
+        {scenes.map((item,i) => item.group === group && (
+          <li><button data-go={i}>{item.title}<span>{item.note}</span></button></li>
+        ))}
+      </ul></section>
+    ))}
+    <section><p class="lab">Studio diary</p>{posts.map(({frontmatter:p})=><p class="post-link"><a href={base+'stories/'+p.slug+'/'}>{p.title} · {p.author} →</a></p>)}<a href="https://axiomghost.github.io/noisefloor-site/">Noise Floor ↗</a></section>
+  </div>
+</div>
+<script src="../studio.js"></script>
+</body>
+</html>

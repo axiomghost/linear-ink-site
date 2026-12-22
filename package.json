@@ -1,0 +1,21 @@
+{
+  "name": "linear-ink-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "test": "node tests/site.mjs",
+    "rehearse": "node scripts/rehearse.mjs",
+    "read": "node scripts/read.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
+    "astro": "7.5.3"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "prettier": "3.10.3"
+  }
+}

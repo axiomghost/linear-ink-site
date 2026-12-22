@@ -1,0 +1,79 @@
+---
+import '@fontsource-variable/archivo';
+import '../../../styles/essay.css';
+
+import {posts,rehearsal} from '../../../posts.js';
+export function getStaticPaths(){
+ return posts.map(entry=>({params:{slug:entry.frontmatter.slug},props:{entry}}));
+}
+const {Content,frontmatter:post}=Astro.props.entry;
+const author = post.author;
+const base = import.meta.env.BASE_URL;
+const start = 0;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{post.title} — Linjär Ink</title>
+  <meta name="author" content={author}/>
+  <meta name="description" content={post.summary}/>
+  <meta property="og:type" content="article"/>
+  <meta property="og:title" content={post.title + ' — Linjär Ink'}/>
+  <meta property="og:description" content={post.summary}/>
+  <meta property="og:image" content={new URL(Astro.url.pathname + post.stages[start].file,Astro.site)}/>
+  <meta property="og:image:alt" content={post.stages[start].alt}/>
+  {rehearsal && <meta name="robots" content="noindex,nofollow"/>}
+  <link rel="icon" href={base+'ink.svg'}/>
+  <link rel="canonical" href={new URL(Astro.url.pathname,Astro.site)}/>
+</head>
+<body>
+  <header><a class="brand" href={base}>Linjär Ink</a><a href={base+'#artist-apprentice'}>← Sketchbook</a></header>
+  <main>
+    <div class="title">
+      <p class="label">Artist Apprentice <span> / </span> Publishing test</p>
+      <h1>{post.title}</h1>
+      <p class="byline">Written and compiled by {author} for a publishing test.</p>
+    </div>
+    <figure>
+      <div class="paper">
+        {post.stages.map((s,i)=><a href={'./'+s.file} hidden={i!==start}><img src={'./'+s.file} width={s.width} height={s.height} alt={s.alt} /></a>)}
+      </div>
+      <figcaption>
+        <div class="switch" role="group" aria-label="Choose a sketch">
+          {post.stages.map((s,i)=><button type="button" aria-pressed={i===start}>{s.name}</button>)}
+        </div>
+        <p id="caption" aria-live="polite">{post.stages[start].alt}</p>
+        <noscript>{post.stages.map(s=><a href={'./'+s.file}>{s.name} </a>)}</noscript>
+      </figcaption>
+    </figure>
+    <article>
+      <Content/>
+
+      <a class="back" href={base+'#artist-apprentice'}>Back to Artist Apprentice ↑</a>
+    </article>
+  </main>
+  <script>
+    const frames = Array.from(document.querySelectorAll<HTMLAnchorElement>('.paper a'));
+    const controls = Array.from(document.querySelectorAll<HTMLButtonElement>('.switch button'));
+    controls.forEach((button,index)=>button.addEventListener('click',()=>{
+      controls.forEach((b,i)=>{b.setAttribute('aria-pressed',String(i===index));frames[i].hidden=i!==index;});
+      document.querySelector('#caption')!.textContent=frames[index].querySelector('img')!.alt;
+    }));
+    // Let readers revisit a stage without hunting for the figure on a phone.
+    for (const word of document.querySelectorAll('article strong')) {
+      const target = controls.find(b => b.textContent === word.textContent);
+      if (!target) continue;
+      const jump = document.createElement('button');
+      jump.textContent = word.textContent;
+      jump.addEventListener('click', () => {
+        target.click();
+        target.focus({preventScroll:true});
+        document.querySelector('figure')!.scrollIntoView({block:'nearest'});
+      });
+      word.replaceWith(jump);
+    }
+  </script>
+</body>
+</html>
