@@ -1,6 +1,6 @@
 # Linjär Ink
 
-An Astro sketchbook based on oumro’s K2 contour prototype. The home page draws the field and other game scenes on Canvas. The pencil test is a separate Krita study.
+An Astro sketchbook based on Umar’s K2 contour prototype. The home page draws the field and other game scenes on Canvas. The pencil test is a separate Krita study.
 
 ## Local publishing rehearsal
 

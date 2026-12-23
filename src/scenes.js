@@ -1,4 +1,4 @@
-export const artist = 'oumro';
+export const artist = 'Umar';
 export const scenes = [
   {
     k: "intro",

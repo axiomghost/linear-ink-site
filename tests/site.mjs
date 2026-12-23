@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { artist } from "../src/scenes.js";
 import { preview } from "astro";
 import { chromium } from "playwright-core";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
@@ -35,6 +36,8 @@ try {
     });
     const response = await page.goto(url);
     assert.equal(response.status(), 200);
+    assert.equal(await page.textContent("h1.nm span"), artist);
+    assert.match(await page.textContent("p.st"), /^I’m teaching an AI to draw in Krita\./);
     await page.waitForSelector("#load.done", { state: "attached" });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(1400);
@@ -106,7 +109,7 @@ try {
         await page.locator("meta[name=author]").getAttribute("content"),
         "AI",
       );
-      assert(!/oumro/i.test(await page.content()));
+      assert(!(await page.content()).includes(artist));
       await page.reload();
       assert.equal(
         await page.evaluate(() => document.documentElement.scrollWidth),
